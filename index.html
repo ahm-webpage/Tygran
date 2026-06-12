@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TYGRAN SPORTS — Built to Dominate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght=300;400;500;600;700&family=Space+Mono:wght=400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --black:    #0A0A0A;
+      --black-2:  #0D0D0D;
+      --black-3:  #141414;
+      --white:    #F0EDE6;
+      --white-dim:#8A8680;
+      --gold:     #C9A847;
+      --gold-hot: #FFD644;
+      --gold-dim: #5E4A1C;
+      --transition-smooth: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+      --transition-snappy: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      cursor: default;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── SCROLLBAR ─────────────────────────────────── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+    /* ─── INITIAL PAGE ENTRANCE ANIMATIONS ──────────── */
+    @keyframes revealUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes revealLeft {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeInScene {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* ─── NAVIGATION BAR ────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 24px 64px;
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(24px);
+      border-bottom: 1px solid rgba(201,168,71,0.15);
+      animation: fadeInScene 1s ease forwards;
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 34px;
+      letter-spacing: 5px;
+      color: var(--gold-hot);
+      text-decoration: none;
+      text-shadow: 0 0 16px rgba(255, 214, 68, 0.25);
+      transition: var(--transition-snappy);
+    }
+    .nav-logo:hover {
+      letter-spacing: 7px;
+      text-shadow: 0 0 25px rgba(255, 214, 68, 0.6);
+    }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 16px;
+      list-style: none;
+    }
+
+    .nav-btn {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-decoration: none;
+      color: var(--black);
+      background: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 10px 22px;
+      display: inline-block;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      transition: var(--transition-smooth);
+    }
+    .nav-btn::before {
+      content: '';
+      position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+      background: var(--black);
+      z-index: -1;
+      transition: var(--transition-smooth);
+    }
+    .nav-btn:hover {
+      color: var(--gold-hot);
+      border-color: var(--gold-hot);
+      box-shadow: 0 0 15px rgba(201,168,71,0.3);
+    }
+    .nav-btn:hover::before {
+      left: 0;
+    }
+
+    /* ─── HERO ──────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: center;
+      padding: 140px 64px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(circle at 80% 50%, rgba(201,168,71,0.06) 0%, transparent 60%),
+        linear-gradient(180deg, transparent 50%, var(--black) 100%),
+        repeating-linear-gradient(0deg, transparent 0px, transparent 80px, rgba(201,168,71,0.012) 80px, rgba(201,168,71,0.012) 81px),
+        repeating-linear-gradient(90deg, transparent 0px, transparent 80px, rgba(201,168,71,0.012) 80px, rgba(201,168,71,0.012) 81px);
+    }
+
+    .hero-3d-wrapper {
+      position: absolute;
+      right: 5%; top: 50%;
+      transform: translateY(-50%);
+      width: 540px; height: 540px;
+      z-index: 2;
+      opacity: 0;
+      animation: fadeInScene 1.5s ease 0.6s forwards;
+    }
+    
+    #canvas-3d {
+      width: 100%; height: 100%;
+      display: block;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 5;
+      max-width: 650px;
+      border-left: 2px solid var(--gold-dim);
+      padding-left: 32px;
+      opacity: 0;
+      animation: revealLeft 1s cubic-bezier(0.25, 1, 0.5, 1) 0.2s forwards;
+    }
+
+    .hero-headline {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(60px, 10vw, 130px);
+      line-height: 0.85;
+      letter-spacing: 2px;
+      color: var(--gold-hot);
+      margin-bottom: 25px;
+      text-shadow: 0 0 40px rgba(255, 214, 68, 0.12);
+    }
+
+    .hero-headline span.sub-tagline {
+      font-size: clamp(30px, 5vw, 60px);
+      display: block;
+      color: var(--white);
+      letter-spacing: 4px;
+      margin-top: 8px;
+      font-weight: 700;
+    }
+
+    .hero-desc-horizontal {
+      font-size: 16px;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--white-dim);
+      max-width: 550px;
+    }
+
+    /* ─── INDUSTRIAL MARQUEE ────────────────────────── */
+    .marquee-track {
+      background: var(--gold);
+      padding: 18px 0;
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+      z-index: 10;
+      border-top: 1px solid var(--white);
+      border-bottom: 1px solid var(--white);
+    }
+
+    .marquee-inner {
+      display: inline-flex;
+      animation: marqueeScroll 16s linear infinite;
+    }
+    .marquee-track:hover .marquee-inner {
+      animation-play-state: paused;
+    }
+
+    .marquee-item {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px;
+      letter-spacing: 7px;
+      color: var(--black);
+      padding: 0 48px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .marquee-sep {
+      display: inline-block;
+      width: 8px; height: 8px;
+      background: var(--black);
+      transform: rotate(45deg);
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+
+    /* ─── PRODUCTS & SCROLL TRIGGERS ────────────────── */
+    .products { padding: 140px 64px; position: relative; z-index: 10; }
+    
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: var(--transition-smooth);
+    }
+    .reveal-on-scroll.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .products-header { margin-bottom: 72px; text-align: center; }
+    .section-title { 
+      font-family: 'Bebas Neue', sans-serif; 
+      font-size: 64px; 
+      letter-spacing: 3px;
+      position: relative;
+      display: inline-block;
+    }
+    .section-title::before, .section-title::after {
+      content: '';
+      position: absolute; top: 50%; width: 40px; height: 1px;
+      background: var(--gold-dim);
+      transform: translateY(-50%);
+      transition: var(--transition-smooth);
+    }
+    .section-title::before { left: -60px; }
+    .section-title::after { right: -60px; }
+    
+    .products-header.active .section-title::before { left: -80px; width: 60px; background: var(--gold); }
+    .products-header.active .section-title::after { right: -80px; width: 60px; background: var(--gold); }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 40px;
+    }
+
+    /* ─── PRODUCT CARDS ─────────────────────────────── */
+    .product-card {
+      background: var(--black-2);
+      border: 1px solid rgba(255,255,255,0.04);
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition-smooth);
+    }
+
+    .product-card::before, .product-card::after {
+      content: ''; position: absolute; width: 0px; height: 0px;
+      transition: all 0.4s ease;
+      z-index: 5;
+    }
+    .product-card::before { top: 0; left: 0; border-top: 2px solid var(--gold-hot); border-left: 2px solid var(--gold-hot); }
+    .product-card::after { bottom: 0; right: 0; border-bottom: 2px solid var(--gold-hot); border-right: 2px solid var(--gold-hot); }
+
+    .product-card:hover { 
+      transform: translateY(-10px) scale(1.02); 
+      border-color: rgba(201,168,71,0.3);
+      background: var(--black-3);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 20px rgba(201,168,71,0.05);
+    }
+    .product-card:hover::before, .product-card:hover::after {
+      width: 24px; height: 24px;
+    }
+
+    .product-img-box {
+      width: 100%; aspect-ratio: 1/1;
+      background: rgba(255,255,255,0.02);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Mono', monospace;
+      color: var(--white-dim);
+      font-size: 13px;
+      border-bottom: 1px solid rgba(201,168,71,0.1);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      padding: 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition-smooth);
+    }
+    
+    .product-img-box::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(45deg, transparent 48%, rgba(201,168,71,0.05) 50%, transparent 52%);
+      background-size: 200% 200%;
+      animation: blueprintScan 6s ease infinite;
+    }
+    @keyframes blueprintScan {
+      0% { background-position: -100% -100%; }
+      100% { background-position: 200% 200%; }
+    }
+
+    .product-card:hover .product-img-box {
+      color: var(--gold-hot);
+      background: rgba(201,168,71,0.04);
+      letter-spacing: 5px;
+    }
+
+    .product-info { padding: 32px; transition: var(--transition-smooth); }
+    .product-name { 
+      font-family: 'Bebas Neue', sans-serif; 
+      font-size: 28px; 
+      letter-spacing: 1.5px; 
+      margin-bottom: 12px;
+      line-height: 0.9;
+      transition: var(--transition-snappy);
+    }
+    .product-card:hover .product-name {
+      color: var(--gold-hot);
+      transform: translateX(4px);
+    }
+
+    .product-price { 
+      font-family: 'Bebas Neue', sans-serif; 
+      font-size: 24px; 
+      color: var(--gold);
+      letter-spacing: 1px;
+      transition: var(--transition-snappy);
+    }
+    .product-card:hover .product-price {
+      text-shadow: 0 0 10px rgba(201,168,71,0.4);
+    }
+
+    .jersey-card { border: 1px solid rgba(201,168,71,0.25); }
+    .jersey-card .product-img-box { 
+      background: linear-gradient(135deg, var(--black-3), #440a11); 
+      color: #FFF; 
+      text-shadow: 0 0 10px rgba(255,255,255,0.3);
+    }
+    .jersey-card:hover .product-img-box {
+      background: linear-gradient(135deg, #141414, #7a121e);
+      box-shadow: inset 0 0 30px rgba(255, 214, 68, 0.15);
+    }
+
+    /* ─── MANIFESTO & FOUNDER (OUR STORY) ───────────── */
+    #story-section {
+      padding: 160px 64px;
+      background: var(--black-2);
+      position: relative;
+      z-index: 10;
+      border-top: 1px solid rgba(201,168,71,0.15);
+      border-bottom: 1px solid rgba(201,168,71,0.15);
+    }
+
+    .manifesto-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 120px;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto 80px;
+    }
+
+    .manifesto-text .big-quote {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 60px;
+      line-height: 1.05;
+      margin-bottom: 32px;
+      letter-spacing: 1px;
+    }
+    .manifesto-text .big-quote em { color: var(--gold); font-style: normal; }
+    .manifesto-text p { color: var(--white-dim); font-size: 18px; line-height: 1.8; font-weight: 300; }
+
+    .stat-box { display: flex; flex-direction: column; gap: 40px; }
+    .stat-item { 
+      border-left: 4px solid var(--gold-dim); 
+      padding-left: 24px;
+      position: relative;
+      transition: var(--transition-smooth);
+    }
+    .stat-item::after {
+      content: ''; position: absolute; bottom: -8px; left: 0;
+      width: 0px; height: 1px; background: var(--gold-dim);
+      transition: var(--transition-smooth);
+    }
+    
+    .reveal-on-scroll.active .stat-item {
+      border-left-color: var(--gold);
+    }
+    .reveal-on-scroll.active .stat-item::after {
+      width: 40px;
+    }
+    .stat-item:hover {
+      transform: translateX(8px);
+      border-left-color: var(--gold-hot);
+    }
+
+    .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 72px; color: var(--gold); line-height: 0.85; }
+    .stat-label { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--white-dim); letter-spacing: 3px; margin-top: 8px;}
+
+    .founder-divider {
+      max-width: 1200px;
+      margin: 0 auto 80px;
+      border: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(201,168,71,0.02), transparent);
+      transition: var(--transition-smooth);
+    }
+    .reveal-on-scroll.active .founder-divider {
+      background: linear-gradient(90deg, transparent, rgba(201,168,71,0.2), transparent);
+    }
+
+    /* ─── FOUNDER LAYOUT WITH PHOTO ───────────────────── */
+    .founder-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 80px;
+      align-items: center;
+      text-align: left;
+    }
+
+    .founder-info {
+      transition: var(--transition-smooth);
+    }
+
+    .founder-info .founder-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: var(--gold-dim);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      display: block;
+      transition: var(--transition-smooth);
+    }
+    .reveal-on-scroll.active .founder-label {
+      color: var(--gold-hot);
+    }
+
+    .founder-info .founder-name {
+      font-family: 'Bebas Neue', sans-serif;
+      letter-spacing: 3px;
+      transition: var(--transition-smooth);
+    }
+    .founder-container:hover .founder-name {
+      text-shadow: 0 0 20px rgba(255,214,68,0.25);
+    }
+
+    .founder-info p {
+      color: var(--white-dim);
+      font-size: 17px;
+      line-height: 1.8;
+      font-weight: 300;
+    }
+
+    /* ─── FOOTER ────────────────────────────────────── */
+    footer {
+      padding: 64px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--black);
+      position: relative;
+      z-index: 10;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px; color: var(--white-dim);
+      letter-spacing: 1px;
+      border-top: 1px solid rgba(255,255,255,0.03);
+    }
+
+    /* ─── RESPONSIVE RE-FLOWS ───────────────────────── */
+    @media (max-width: 1024px) {
+      nav { padding: 24px 32px; }
+      .hero { padding: 120px 32px 60px; }
+      .hero-3d-wrapper {
+        position: relative;
+        transform: none;
+        right: auto; top: auto;
+        margin: 48px auto 0;
+        width: 360px; height: 360px;
+      }
+      #story-section { padding: 96px 32px; }
+      .manifesto-grid { grid-template-columns: 1fr; gap: 48px; margin-bottom: 64px; }
+      .products { padding: 96px 32px; }
+      .products-grid { gap: 24px; }
+      .founder-container { grid-template-columns: 1fr; gap: 40px; text-align: center; }
+      .founder-image-wrapper { max-width: 400px; margin: 0 auto; }
+      footer { flex-direction: column; gap: 24px; text-align: center; padding: 48px 32px; }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+  <nav>
+    <a href="#" class="nav-logo">TYGRAN</a>
+    <ul class="nav-links">
+      <li><a href="#story-section" class="nav-btn">OUR STORY</a></li>
+      <li><a href="#products-section" class="nav-btn">PRODUCTS</a></li>
+    </ul>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-bg"></div>
+    
+    <div class="hero-3d-wrapper">
+      <canvas id="canvas-3d"></canvas>
+    </div>
+
+    <div class="hero-content">
+      <h1 class="hero-headline">
+        TYGRAN SPORTS
+        <span class="sub-tagline">BUILT TO DOMINATE</span>
+      </h1>
+      <p class="hero-desc-horizontal">
+        Engineered for absolute performance. We strip away the unnecessary, leaving behind raw kinetic power, elite precision design, and gear that transforms ambition into absolute control.
+      </p>
+    </div>
+  </section>
+
+  <div class="marquee-track">
+    <div class="marquee-inner">
+      <div class="marquee-item">TYGRAN SPORTS <span class="marquee-sep"></span> THE BEST</div>
+      <div class="marquee-item">TYGRAN SPORTS <span class="marquee-sep"></span> THE BEST</div>
+      <div class="marquee-item">TYGRAN SPORTS <span class="marquee-sep"></span> THE BEST</div>
+      <div class="marquee-item">TYGRAN SPORTS <span class="marquee-sep"></span> THE BEST</div>
+      <div class="marquee-item">TYGRAN SPORTS <span class="marquee-sep"></span> THE BEST</div>
+      <div class="marquee-item">TYGRAN SPORTS <span class="marquee-sep"></span> THE BEST</div>
+    </div>
+  </div>
+
+  <section class="products reveal-on-scroll" id="products-section">
+    <div class="products-header">
+      <h2 class="section-title">EQUIPMENT MANIFEST</h2>
+    </div>
+
+   <div class="products-grid">
+      <a href="product.html?name=PRO-SERIES%20RUNNING%20SHOES&price=%E2%82%B914,999&asset=[%20PREMIUM%20SHOES%20ASSET%20]" style="text-decoration: none; color: inherit;">
+        <div class="product-card">
+          <div> <img src="running.jpg" alt="Ahmad Abdullah" style="width: 100%; height: 100%; object-fit: cover; display: block; transition: var(--transition-smooth);" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"></div>
+          <div class="product-info">
+            <h3 class="product-name">PRO-SERIES RUNNING SHOES</h3>
+            <div class="product-price">₹14,999</div>
+          </div>
+        </div>
+      </a>
+
+      <a href="product.html?name=ENDURANCE%20GEAR%20BAG&price=%E2%82%B97,999&asset=[%20TACTICAL%20GYM%20BAG%20]" style="text-decoration: none; color: inherit;">
+        <div class="product-card">
+          <div> <img src="images.jfif" alt="Ahmad Abdullah" style="width: 100%; height: 100%; object-fit: cover; display: block; transition: var(--transition-smooth);" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"></div>
+          <div class="product-info">
+            <h3 class="product-name">ENDURANCE GEAR BAG</h3>
+            <div class="product-price">₹7,999</div>
+          </div>
+        </div>
+      </a>
+
+      <a href="product.html?name=PRECISION%20SEAM%20BASKETBALL&price=%E2%82%B95,499&asset=[%20HYPER-GRIP%20BASKETBALL%20]" style="text-decoration: none; color: inherit;">
+        <div class="product-card">
+          <div> <img src="basketball.jfif" alt="Ahmad Abdullah" style="width: 100%; height: 100%; object-fit: cover; display: block; transition: var(--transition-smooth);" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"></div>
+          <div class="product-info">
+            <h3 class="product-name">PRECISION SEAM BASKETBALL</h3>
+            <div class="product-price">₹5,499</div>
+          </div>
+        </div>
+      </a>
+
+      <a href="product.html?name=STEALTH%20CRICKET%20BAT&price=%E2%82%B926,999&asset=[%20ENGLISH%20WILLOW%20BAT%20]" style="text-decoration: none; color: inherit;">
+        <div class="product-card">
+          <div> <img src="bat.jpg" alt="Ahmad Abdullah" style="width: 100%; height: 100%; object-fit: cover; display: block; transition: var(--transition-smooth);" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"></div>
+          <div class="product-info">
+            <h3 class="product-name">STEALTH CRICKET BAT</h3>
+            <div class="product-price">₹26,999</div>
+          </div>
+        </div>
+      </a>
+
+      <a href="product.html?name=ELITE%20SERIES%20CRICKET%20SET&price=₹37,999&asset=[%20COMPLETE%20CRICKET%20KIT%20]" style="text-decoration: none; color: inherit;">
+        <div class="product-card">
+          <div> <img src="cricketbag.png" alt="Ahmad Abdullah" style="width: 100%; height: 100%; object-fit: cover; display: block; transition: var(--transition-smooth);" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+ </div>
+          <div class="product-info">
+            <h3 class="product-name">ELITE SERIES CRICKET SET</h3>
+            <div class="product-price">₹37,999</div>
+          </div>
+        </div>
+      </a>
+
+      <a href="product.html?name=AERODYNAMIC%20MATCH%20BALL&price=%E2%82%B96,999&asset=[%20THERMO-BONDED%20FOOTBALL%20]" style="text-decoration: none; color: inherit;">
+        <div class="product-card">
+          <div> <img src="Football.jpg" alt="Ahmad Abdullah" style="width: 100%; height: 100%; object-fit: cover; display: block; transition: var(--transition-smooth);" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"></div>
+          <div class="product-info">
+            <h3 class="product-name">AERODYNAMIC MATCH BALL</h3>
+            <div class="product-price">₹6,999</div>
+          </div>
+        </div>
+      </a>
+
+      <a href="product.html?name=AUTHENTIC%20RCB%20JERSEY&price=%E2%82%B94,999&asset=VIRAT%20KOHLI%2018%20RCB%20EDITION" style="text-decoration: none; color: inherit;">
+        <div class="product-card jersey-card">
+          <div> <img src="aa.jpg" alt="Ahmad Abdullah" style="width: 100%; height: 100%; object-fit: cover; display: block; transition: var(--transition-smooth);" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"></div>
+          <div class="product-info">
+            <h3 class="product-name">AUTHENTIC RCB JERSEY</h3>
+            <div class="product-price">₹4,999</div>
+          </div>
+        </div>
+      </a>
+    </div>
+        </section>
+
+  <section id="story-section" class="reveal-on-scroll">
+    <div class="manifesto-grid">
+      <div class="manifesto-text">
+        <h2 class="big-quote">WE DO NOT COMPROMISE. WE <em>DOMINATE</em>.</h2>
+        <p>TYGRAN SPORTS was created to provide high-caliber athletic armor. Our mission is direct: engineering pristine hardware for those who require ultimate performance. No gimmicks, no shortcuts.</p>
+      </div>
+      <div class="stat-box">
+        <div class="stat-item">
+          <div class="stat-num">100%</div>
+          <div class="stat-label">PURE PERFORMANCE</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">0%</div>
+          <div class="stat-label">DISTRACTIONS</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="founder-divider">
+
+    <div class="founder-container">
+      
+      <div class="founder-image-wrapper" style="position: relative; aspect-ratio: 4/5; border: 1px solid rgba(201,168,71,0.2); overflow: hidden; background: #141414;">
+        <img src="MVIMG_20260508_153130.jpg" alt="Ahmad Abdullah" style="width: 100%; height: 100%; object-fit: cover; display: block; transition: var(--transition-smooth);" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+      </div>
+
+      <div class="founder-info">
+        <span class="founder-label">OUR FOUNDER</span>
+        <h3 class="founder-name" style="font-size: clamp(42px, 6vw, 76px); line-height: 0.85; margin-bottom: 28px;">
+          AHMAD ABDULLAH
+        </h3>
+        <p>
+          Founded on a single, unyielding principle: elite athletes deserve elite engineering. Seeing a world full of sports gear that focused more on style than raw performance, Ahmad Abdullah set out to strip away the distractions and design pure athletic armor. We don't build gear to help you try; we build hardware to help you dominate.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 TYGRAN SPORTS. ALL RIGHTS RESERVED.</p>
+    <p>DESIGNED FOR HIGH PERFORMANCE.</p>
+  </footer>
+
+  <script>
+    /* ─── THREE.JS 3D SCENE GENERATION CODE ───────────────── */
+    const canvas = document.getElementById('canvas-3d');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+    camera.position.set(0, 0, 7);
+
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    function resizeCanvas() {
+      const width = canvas.parentElement.clientWidth;
+      const height = canvas.parentElement.clientHeight;
+      renderer.setSize(width, height);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const pawGroup = new THREE.Group();
+
+    const goldWireMaterial = new THREE.MeshBasicMaterial({
+      color: 0xFFD644,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.65
+    });
+
+    const goldFacetMaterial = new THREE.MeshStandardMaterial({
+      color: 0xC9A847,
+      metalness: 0.85,
+      roughness: 0.2,
+      flatShading: true,
+      transparent: true,
+      opacity: 0.26,
+      side: THREE.DoubleSide
+    });
+
+    function createPawSegment(width, height, depth) {
+      const geo = new THREE.BoxGeometry(width, height, depth, 2, 2, 1);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        let x = pos.getX(i);
+        let y = pos.getY(i);
+        let z = pos.getZ(i);
+        if (Math.abs(x) > 0.1 && y < 0) pos.setX(i, x * 0.7);
+        if (z > 0 && Math.abs(y) > 0.1) pos.setZ(i, z * 1.2);
+      }
+      geo.computeVertexNormals();
+
+      const segmentGroup = new THREE.Group();
+      segmentGroup.add(new THREE.Mesh(geo, goldFacetMaterial));
+      segmentGroup.add(new THREE.Mesh(geo, goldWireMaterial));
+      return segmentGroup;
+    }
+
+    const mainPad = createPawSegment(1.8, 1.4, 0.9);
+    mainPad.position.set(0, -0.4, 0);
+    pawGroup.add(mainPad);
+
+    const toe1 = createPawSegment(0.5, 0.7, 0.6);
+    toe1.position.set(-1.1, 0.2, 0.2); toe1.rotation.z = 0.3;
+    pawGroup.add(toe1);
+
+    const toe2 = createPawSegment(0.55, 0.85, 0.65);
+    toe2.position.set(-0.4, 0.6, 0.3);
+    pawGroup.add(toe2);
+
+    const toe3 = createPawSegment(0.55, 0.85, 0.65);
+    toe3.position.set(0.4, 0.6, 0.3);
+    pawGroup.add(toe3);
+
+    const toe4 = createPawSegment(0.5, 0.7, 0.6);
+    toe4.position.set(1.1, 0.2, 0.2); toe4.rotation.z = -0.3;
+    pawGroup.add(toe4);
+
+    function createClaw() {
+      const coneGeo = new THREE.ConeGeometry(0.1, 0.6, 4);
+      coneGeo.rotateX(-Math.PI / 3);
+      return new THREE.Mesh(coneGeo, goldWireMaterial);
+    }
+
+    const clawsPositions = [
+      [-1.1, 0.6, 0.4], [-0.4, 1.1, 0.5], [0.4, 1.1, 0.5], [1.1, 0.6, 0.4]
+    ];
+
+    clawsPositions.forEach(pos => {
+      const claw = createClaw();
+      claw.position.set(pos[0], pos[1], pos[2]);
+      pawGroup.add(claw);
+    });
+
+    pawGroup.rotation.x = 0.2;
+    scene.add(pawGroup);
+
+    /* MICRO-PARTICLE FIELD */
+    const particleCount = 70;
+    const particleGeo = new THREE.BufferGeometry();
+    const particlePos = new Float32Array(particleCount * 3);
+
+    for(let i = 0; i < particleCount * 3; i += 3) {
+      particlePos[i] = (Math.random() - 0.5) * 6;
+      particlePos[i+1] = (Math.random() - 0.5) * 6;
+      particlePos[i+2] = (Math.random() - 0.5) * 6;
+    }
+
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePos, 3));
+    
+    const particleMat = new THREE.PointsMaterial({
+      color: 0xC9A847,
+      size: 0.035,
+      transparent: true,
+      opacity: 0.4
+    });
+
+    const particleSystem = new THREE.Points(particleGeo, particleMat);
+    scene.add(particleSystem);
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.25);
+    scene.add(ambientLight);
+
+    const goldKeyLight = new THREE.DirectionalLight(0xFFD644, 2.5);
+    goldKeyLight.position.set(5, 4, 4);
+    scene.add(goldKeyLight);
+
+    const extremeRimLight = new THREE.DirectionalLight(0xffffff, 2.0);
+    extremeRimLight.position.set(-5, -2, 2);
+    scene.add(extremeRimLight);
+
+    /* MOUSE POSITION TRACKING FOR ADVANCED 3D INTERACTION */
+    let targetMouseX = 0;
+    let targetMouseY = 0;
+    let currentMouseX = 0;
+    let currentMouseY = 0;
+
+    window.addEventListener('mousemove', (event) => {
+      targetMouseX = (event.clientX / window.innerWidth) * 2 - 1;
+      targetMouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsedTime = clock.getElapsedTime();
+
+      currentMouseX += (targetMouseX - currentMouseX) * 0.08;
+      currentMouseY += (targetMouseY - currentMouseY) * 0.08;
+
+      pawGroup.rotation.y = (elapsedTime * 0.45) + (currentMouseX * 0.5);
+      pawGroup.rotation.x = (0.2 + Math.sin(elapsedTime * 0.7) * 0.05) - (currentMouseY * 0.4);
+      pawGroup.position.y = Math.sin(elapsedTime * 1.4) * 0.12;
+
+      particleSystem.rotation.y = elapsedTime * 0.08;
+      particleSystem.rotation.x = Math.sin(elapsedTime * 0.05) * 0.1;
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    /* ─── NATIVE INTERSECTION OBSERVER FOR SCROLL REVEALS ─── */
+    const observerOptions = {
+      root: null,
+      threshold: 0.15,
+      rootMargin: "0px"
+    };
+
+    const scrollObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+          
+          const header = entry.target.querySelector('.products-header');
+          if (header) header.classList.add('active');
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal-on-scroll').forEach(element => {
+      scrollObserver.observe(element);
+    });
+  </script>
+</body>
+</html>

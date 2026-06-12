@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Product Details - TYGRAN</title>
+  <style>
+    body { background: #0A0A0A; color: #F0EDE6; font-family: sans-serif; padding: 50px; text-align: center; }
+    h1 { color: #C9A847; }
+    .price { font-size: 24px; margin: 20px 0; }
+    .back-link { color: #8A8680; text-decoration: none; border: 1px solid #C9A847; padding: 10px; display: inline-block; margin-top: 20px; }
+  </style>
+</head>
+<body>
+
+  <h1 id="productTitle">Loading Product...</h1>
+  <div class="price" id="productPrice"></div>
+  
+
+
+  <a href="index.html" class="back-link">← BACK TO STORE</a>
+
+  <script>
+    // This script reads the info from the link you clicked
+    const params = new URLSearchParams(window.location.search);
+    document.getElementById('productTitle').innerText = params.get('name');
+    document.getElementById('productPrice').innerText = params.get('price');
+  </script>
+
+</body>
+</html>
